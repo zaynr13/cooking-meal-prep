@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PREP LAB is an interactive cooking and meal-preparation learning project.">
+  <title>PREP LAB — Cooking & Meal Preparation</title>
+  <style>
+    :root {
+      --navy-950: #08192a;
+      --navy-900: #0c1e32;
+      --navy-800: #12283f;
+      --blue-700: #245f96;
+      --blue-600: #3477b5;
+      --blue-100: #dcebf8;
+      --sky: #b9ddfa;
+      --surface: #ffffff;
+      --background: #edf2f7;
+      --ink: #192d43;
+      --muted: #536b81;
+      --line: #c9d8e6;
+      --success: #347a63;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--background);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; background: var(--background); line-height: 1.6; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--blue-600);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: 1.12; letter-spacing: -0.035em; }
+    h1 { margin-bottom: 18px; font-size: clamp(2.5rem, 7vw, 5.4rem); font-weight: 950; }
+    h2 { margin-bottom: 12px; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 930; }
+    h3 { margin-bottom: 8px; font-size: 1.2rem; }
+
+    .skip-link {
+      position: fixed; left: 12px; top: -60px; z-index: 100;
+      background: white; color: var(--navy-900); padding: 10px 14px; border-radius: 8px;
+    }
+    .skip-link:focus { top: 12px; }
+    .site-header {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 15px clamp(16px, 5vw, 72px); color: white; background: rgba(12, 30, 50, 0.97);
+      border-bottom: 1px solid rgba(185, 221, 250, 0.2); backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: max-content; }
+    .brand-mark {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 9px;
+      color: var(--navy-900); background: var(--sky); font-weight: 950; font-size: 1.2rem;
+    }
+    .brand-name { font-weight: 950; letter-spacing: -0.04em; line-height: 1; }
+    .brand-subtitle { display: block; margin-top: 5px; color: #b9cfe3; font: 800 0.58rem/1 ui-monospace, monospace; letter-spacing: 0.11em; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+    .nav-button {
+      border: 0; border-radius: 8px; padding: 9px 12px; color: #c6d9e9; background: transparent;
+      font-size: 0.72rem; font-weight: 850; letter-spacing: 0.03em;
+    }
+    .nav-button:hover { color: white; background: rgba(185, 221, 250, 0.11); }
+    .nav-button.active { color: var(--navy-900); background: var(--sky); }
+
+    .hero {
+      overflow: hidden; position: relative; color: white; padding: clamp(55px, 8vw, 105px) clamp(20px, 7vw, 105px);
+      background: radial-gradient(circle at 84% 45%, #345e83 0, transparent 34%), linear-gradient(135deg, var(--navy-900), #132f4b 72%, #1f4c72);
+    }
+    .hero::before {
+      content: ""; position: absolute; width: 460px; height: 460px; right: -150px; top: -210px;
+      border: 1px solid rgba(185, 221, 250, 0.18); border-radius: 50%; box-shadow: 0 0 0 55px rgba(185,221,250,.025), 0 0 0 110px rgba(185,221,250,.02);
+    }
+    .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .7fr); align-items: center; gap: 36px; max-width: 1240px; margin: 0 auto; }
+    .hero p { max-width: 610px; margin-bottom: 26px; color: #c7d9e8; font-size: clamp(1rem, 1.7vw, 1.2rem); }
+    .accent { color: var(--sky); }
+    .kicker { margin-bottom: 13px; color: var(--blue-600); font: 850 0.72rem/1.3 ui-monospace, monospace; letter-spacing: 0.15em; text-transform: uppercase; }
+    .hero .kicker { color: var(--sky); }
+    .hero-art { width: 100%; max-width: 360px; justify-self: center; filter: drop-shadow(0 25px 30px rgba(0,0,0,.3)); }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+      border: 1px solid transparent; border-radius: 9px; padding: 10px 16px; color: white; background: var(--navy-800);
+      font-size: 0.78rem; font-weight: 880; letter-spacing: 0.025em; text-decoration: none;
+    }
+    .button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .button.light { color: var(--navy-900); background: var(--sky); }
+    .button.soft { color: var(--navy-800); background: #e8f2fb; border-color: var(--line); }
+    .button.danger { color: #7d2f35; background: #fff0f1; border-color: #ebc6ca; }
+    .button:disabled { opacity: 0.45; cursor: default; transform: none; }
+    .feature-band { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px 30px; padding: 15px 4%; color: var(--navy-900); background: var(--sky); font: 850 0.72rem/1.3 ui-monospace, monospace; letter-spacing: .05em; }
+
+    .content { width: min(1180px, calc(100% - 36px)); min-height: 560px; margin: 0 auto; padding: 52px 0 68px; }
+    .lede { max-width: 720px; margin-bottom: 28px; color: var(--muted); font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 8px 24px rgba(29,58,84,.04); }
+    .card p { color: var(--muted); }
+    .skill-card { position: relative; overflow: hidden; }
+    .skill-card::after { content: attr(data-week); position: absolute; right: -2px; bottom: -34px; color: #edf4fa; font-size: 6.5rem; line-height: 1; font-weight: 950; z-index: 0; }
+    .skill-card > * { position: relative; z-index: 1; }
+    .tag { color: var(--blue-600); font-size: 0.69rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
+    .metric-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 18px; }
+    .metric { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .number { color: var(--navy-800); font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 950; line-height: .9; letter-spacing: -.06em; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    .recipe-card { display: block; width: 100%; overflow: hidden; padding: 0; text-align: left; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 13px; }
+    .recipe-card:hover, .recipe-card.selected { outline: 3px solid var(--blue-600); outline-offset: -3px; }
+    .recipe-visual { display: grid; place-items: center; height: 120px; font-size: 3.5rem; background: linear-gradient(145deg, #e8f2fa, #caddeb); }
+    .recipe-text { padding: 16px; }
+    .recipe-text strong { display: block; font-size: 1rem; line-height: 1.35; }
+    .recipe-text span { display: block; margin-top: 6px; color: var(--muted); font-size: .76rem; }
+    .recipe-detail { margin-top: 20px; }
+    .detail-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .ingredient-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e3ebf2; }
+    .step { display: flex; gap: 11px; align-items: flex-start; padding: 12px 0; color: var(--ink); border-bottom: 1px solid #e3ebf2; cursor: pointer; }
+    .step input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--blue-600); }
+    .step.done span { color: #6b7e90; text-decoration: line-through; }
+    .progress { overflow: hidden; height: 8px; margin: 9px 0 16px; border-radius: 20px; background: #dbe6f1; }
+    .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue-600), #65a6df); transition: width .25s ease; }
+    .notice { margin: 18px 0; padding: 15px 16px; color: #214c70; background: #e7f1fa; border-left: 4px solid var(--blue-600); border-radius: 7px; font-size: .86rem; }
+
+    .planner-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 18px; }
+    .plan-row { display: grid; grid-template-columns: minmax(92px, .65fr) minmax(0, 1.6fr); align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #e3ebf2; }
+    select, input:not([type="checkbox"]), textarea { width: 100%; min-width: 0; padding: 10px 11px; color: var(--ink); background: #f7fbff; border: 1px solid var(--line); border-radius: 8px; }
+    textarea { resize: vertical; }
+    .shopping-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .shopping-empty { padding: 28px 10px; text-align: center; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+
+    .field { margin: 13px 0; }
+    .field label { display: block; margin-bottom: 6px; font-size: .78rem; font-weight: 850; }
+    .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .journal-entry { margin-top: 13px; padding: 16px; overflow-wrap: anywhere; background: #f7fbff; border: 1px solid var(--line); border-radius: 10px; }
+    .journal-entry p { margin: 8px 0 0; white-space: pre-wrap; }
+    .empty-state { padding: 30px 12px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+    .status { min-height: 1.4em; margin-top: 10px; color: var(--success); font-size: .8rem; }
+    #export-preview { margin-top: 12px; }
+
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 19px clamp(18px, 5vw, 72px); color: #b5cce0; background: var(--navy-900); font-size: .74rem; }
+    .noscript { margin: 20px auto; padding: 15px; width: min(900px, calc(100% - 36px)); color: #7d2f35; background: #fff0f1; border: 1px solid #ebc6ca; border-radius: 8px; }
+
+    @media (max-width: 820px) {
+      .site-header { position: static; justify-content: center; flex-direction: column; }
+      nav { justify-content: center; }
+      .hero-grid, .planner-layout, .two-column { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .content { width: min(100% - 28px, 1180px); padding: 38px 0 50px; }
+      .grid, .metric-row { grid-template-columns: 1fr; }
+      .nav-button { padding: 8px; font-size: .65rem; }
+      .hero { padding: 52px 20px; }
+      .plan-row { grid-template-columns: 1fr; gap: 5px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="brand" aria-label="PREP LAB">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <div><span class="brand-name">PREP LAB</span><span class="brand-subtitle">COOKING &amp; MEAL PREPARATION</span></div>
+    </div>
+    <nav aria-label="Primary navigation">
+      <button class="nav-button active" data-tab="home" aria-current="page">HOME</button>
+      <button class="nav-button" data-tab="recipes">RECIPES</button>
+      <button class="nav-button" data-tab="planner">MEAL PLAN</button>
+      <button class="nav-button" data-tab="journal">JOURNAL</button>
+    </nav>
+  </header>
+
+  <noscript><div class="noscript">PREP LAB needs JavaScript enabled for recipes, meal planning, and the cooking journal.</div></noscript>
+
+  <main id="main">
+    <section data-page="home">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="kicker">Build a skill for life</div>
+            <h1>LEARN TO COOK.<br><span class="accent">COOK TO LEARN.</span></h1>
+            <p>Master the basics of cooking, prepare meals independently, and improve your skills one recipe at a time.</p>
+            <button class="button light" data-tab="recipes">EXPLORE RECIPES <span aria-hidden="true">→</span></button>
+          </div>
+          <svg class="hero-art" viewBox="0 0 260 255" role="img" aria-labelledby="bowl-title">
+            <title id="bowl-title">Illustration of a balanced meal bowl</title>
+            <ellipse cx="130" cy="224" rx="104" ry="13" fill="#08192a" opacity=".5"/>
+            <circle cx="130" cy="124" r="113" fill="#728da6" stroke="#d3e7f5" stroke-width="4"/>
+            <circle cx="130" cy="124" r="96" fill="#dce9ec"/>
+            <path d="M130 29A95 95 0 0 0 54 181l76-57Z" fill="#f2e4cc"/>
+            <path d="M130 29a95 95 0 0 1 87 131l-87-36Z" fill="#88a98b"/>
+            <path d="M54 181a95 95 0 0 0 163-21l-87-36Z" fill="#d1a17d"/>
+            <g fill="#f9f4e9"><ellipse cx="87" cy="75" rx="12" ry="4" transform="rotate(-23 87 75)"/><ellipse cx="71" cy="98" rx="11" ry="4" transform="rotate(25 71 98)"/><ellipse cx="80" cy="127" rx="13" ry="4"/><ellipse cx="107" cy="53" rx="13" ry="4" transform="rotate(35 107 53)"/><ellipse cx="104" cy="102" rx="9" ry="4" transform="rotate(70 104 102)"/><ellipse cx="58" cy="146" rx="11" ry="4"/></g>
+            <g fill="#527958" stroke="#a7c6a1" stroke-width="2"><circle cx="157" cy="67" r="17"/><circle cx="189" cy="92" r="18"/><circle cx="154" cy="104" r="15"/><circle cx="185" cy="131" r="16"/><circle cx="156" cy="142" r="13"/><circle cx="203" cy="65" r="11"/></g>
+            <g fill="#e9bc91" stroke="#a27450" stroke-width="2"><rect x="83" y="157" width="38" height="24" rx="7" transform="rotate(18 83 157)"/><rect x="130" y="153" width="38" height="22" rx="7" transform="rotate(27 130 153)"/><rect x="120" y="192" width="37" height="21" rx="7" transform="rotate(-20 120 192)"/><rect x="166" y="172" width="35" height="22" rx="7" transform="rotate(15 166 172)"/></g>
+            <circle cx="128" cy="124" r="27" fill="#fff5db"/><circle cx="128" cy="124" r="13" fill="#e7b54c"/>
+          </svg>
+        </div>
+      </div>
+      <div class="feature-band"><span>6 BEGINNER-FRIENDLY RECIPES</span><span>4-WEEK SKILLS PLAN</span><span>LOCAL COOKING JOURNAL</span></div>
+      <div class="content">
+        <div class="kicker">Your kitchen journey</div>
+        <h2>START FROM THE BASICS.</h2>
+        <p class="lede">Focus on practical skills, build confidence safely, and work toward preparing complete meals on your own.</p>
+        <div class="grid">
+          <article class="card skill-card" data-week="01"><div class="tag">Week 01</div><h3>Learn the basics</h3><p>Practice measuring, chopping vegetables, food safety, and controlling heat.</p></article>
+          <article class="card skill-card" data-week="02"><div class="tag">Week 02</div><h3>Cook complete meals</h3><p>Combine proteins, carbohydrates, vegetables, and seasoning with good timing.</p></article>
+          <article class="card skill-card" data-week="03"><div class="tag">Week 03</div><h3>Meal preparation</h3><p>Plan groceries, prepare multiple portions, and store food safely.</p></article>
+        </div>
+        <article class="card skill-card" data-week="04" style="margin-top:15px"><div class="tag">Week 04</div><h3>Cook independently</h3><p>Repeat a recipe without relying on every instruction. Evaluate your improvement and identify what to practice next.</p></article>
+        <div class="metric-row">
+          <div class="card metric"><div><div class="number" id="total-sessions">0</div><div class="muted">Cooking sessions recorded</div></div><span aria-hidden="true">🗒️</span></div>
+          <div class="card metric"><div><div class="number" id="total-minutes">0 min</div><div class="muted">Total cooking time recorded</div></div><span aria-hidden="true">⏱️</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-page="recipes" hidden>
+      <div class="content">
+        <div class="kicker">Recipe collection</div>
+        <h2>WHAT ARE WE COOKING?</h2>
+        <p class="lede">Select a meal to view ingredients, safety notes, and interactive instructions. Check off each step as you go.</p>
+        <div class="grid" id="recipe-grid"></div>
+        <div class="card recipe-detail" id="recipe-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section data-page="planner" hidden>
+      <div class="content">
+        <div class="kicker">Weekly organization</div>
+        <h2>PLAN YOUR MEALS.</h2>
+        <p class="lede">Choose up to four meals. PREP LAB combines their ingredients into one grocery list that you can check off while shopping.</p>
+        <div class="planner-layout">
+          <div class="card"><h3>Meal schedule</h3><div id="meal-plan"></div><div class="actions"><button class="button soft" id="clear-plan">CLEAR PLAN</button></div></div>
+          <div class="card">
+            <div class="shopping-header"><h3>Grocery list</h3><span class="tag" id="grocery-count">0 ITEMS</span></div>
+            <p class="muted">Check ingredients you already have or purchase.</p>
+            <div id="grocery-list"></div>
+            <div class="actions"><button class="button soft" id="copy-groceries">COPY LIST</button><button class="button soft" id="clear-groceries">UNCHECK ALL</button></div>
+            <div class="status" id="grocery-status" role="status"></div>
+          </div>
+        </div>
+        <div class="notice"><strong>Storage reminder:</strong> Refrigerate perishable meals within two hours, or within one hour above 90°F. Use refrigerated leftovers within 3–4 days and reheat them to 165°F.</div>
+      </div>
+    </section>
+
+    <section data-page="journal" hidden>
+      <div class="content">
+        <div class="kicker">Document your improvement</div>
+        <h2>COOKING JOURNAL.</h2>
+        <p class="lede">Record a session only after you have actually cooked the meal. Entries stay in this browser; nothing is submitted to ManageBac or uploaded anywhere.</p>
+        <div class="two-column">
+          <div class="card">
+            <h3>New cooking session</h3>
+            <form id="journal-form">
+              <div class="field"><label for="journal-date">Date cooked</label><input id="journal-date" type="date" required></div>
+              <div class="field"><label for="journal-meal">Meal prepared</label><input id="journal-meal" placeholder="e.g. Chicken rice bowl" required maxlength="100"></div>
+              <div class="field"><label for="journal-time">Minutes spent cooking</label><input id="journal-time" type="number" min="1" max="600" placeholder="30" required></div>
+              <div class="field"><label for="journal-skill">Skill practiced</label><input id="journal-skill" placeholder="e.g. Knife skills, heat control" required maxlength="120"></div>
+              <div class="field"><label for="journal-reflection">What went well? What was difficult? What will you improve?</label><textarea id="journal-reflection" rows="5" required maxlength="2500" placeholder="Describe your real cooking experience..."></textarea></div>
+              <button class="button" type="submit">SAVE SESSION</button>
+              <div class="status" id="journal-status" role="status"></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="row"><h3>Previous sessions</h3><span class="tag" id="entry-count">0 ENTRIES</span></div>
+            <div id="journal-entries"></div>
+            <div class="actions"><button class="button soft" id="preview-export" disabled>PREVIEW EXPORT</button><button class="button soft" id="download-export" disabled>DOWNLOAD .TXT</button></div>
+            <textarea id="export-preview" rows="10" readonly hidden aria-label="Journal export preview"></textarea>
+            <p class="muted" id="storage-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span><strong>PREP LAB</strong> / Cooking education project</span><span>PLAN. PREPARE. IMPROVE.</span></footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const STORAGE_PREFIX = 'prepLabCookingV1:';
+    const recipes = [
+      { name: 'Egg & vegetable wraps', emoji: '🌯', time: 20, level: 'Beginner', skill: 'Chopping and heat control', serves: 2,
+        ingredients: [[3,'eggs'],[2,'tortillas'],[1,'bell pepper'],[0.5,'onion'],[1,'tsp cooking oil']],
+        steps: ['Wash the vegetables, then dice the pepper and onion.', 'Beat the eggs in a clean bowl with a pinch of salt and pepper.', 'Heat oil in a skillet on medium heat. Cook vegetables for 4–5 minutes.', 'Add eggs and stir gently until fully set; cook to 160°F.', 'Warm the tortillas, add the filling, and roll them up.'] },
+      { name: 'Chicken rice bowl', emoji: '🍚', time: 35, level: 'Intermediate', skill: 'Protein preparation and timing', serves: 2,
+        ingredients: [[12,'oz chicken breast'],[1,'cup dry rice'],[2,'cups broccoli'],[1,'tbsp cooking oil'],[1,'tbsp soy sauce']],
+        steps: ['Cook rice according to its package instructions.', 'Cut broccoli into florets and prepare chicken on a separate cutting board.', 'Wash hands and clean surfaces after handling raw chicken.', 'Cook seasoned chicken in a skillet until the thickest piece reaches 165°F.', 'Steam broccoli until tender and assemble bowls with rice and soy sauce.'] },
+      { name: 'Tomato pasta', emoji: '🍝', time: 25, level: 'Beginner', skill: 'Boiling and sauce preparation', serves: 2,
+        ingredients: [[6,'oz pasta'],[1,'cup tomato sauce'],[2,'garlic cloves'],[1,'tbsp cooking oil'],[2,'tbsp parmesan']],
+        steps: ['Bring a pot of water to a boil and add pasta.', 'Cook according to the package instructions.', 'Finely chop garlic and gently cook it in oil for 30–60 seconds.', 'Add tomato sauce and simmer for 5 minutes.', 'Drain pasta carefully, mix it with the sauce, and add parmesan.'] },
+      { name: 'Berry overnight oats', emoji: '🥣', time: 10, level: 'Beginner', skill: 'Measuring and advance preparation', serves: 2,
+        ingredients: [[1,'cup rolled oats'],[1,'cup milk'],[0.5,'cup Greek yogurt'],[1,'cup berries'],[1,'tbsp honey']],
+        steps: ['Wash the berries.', 'Measure oats, milk, yogurt, and honey.', 'Mix the ingredients in two clean, covered containers.', 'Refrigerate immediately overnight.', 'Add berries before serving.'] },
+      { name: 'Black bean quesadillas', emoji: '🫓', time: 20, level: 'Beginner', skill: 'Pan cooking and seasoning', serves: 2,
+        ingredients: [[4,'tortillas'],[1,'cup black beans'],[1,'cup shredded cheese'],[1,'bell pepper'],[1,'tsp cooking oil']],
+        steps: ['Wash and dice the pepper; rinse and drain the canned black beans.', 'Cook the pepper in a skillet until tender.', 'Add beans and season to taste.', 'Place filling and cheese between tortillas.', 'Toast each quesadilla on both sides until golden and the cheese melts.'] },
+      { name: 'Roasted vegetable bowls', emoji: '🥗', time: 40, level: 'Intermediate', skill: 'Oven roasting and batch preparation', serves: 2,
+        ingredients: [[1,'sweet potato'],[2,'cups broccoli'],[1,'can chickpeas'],[1,'tbsp cooking oil'],[1,'cup dry rice']],
+        steps: ['Preheat the oven to 425°F.', 'Wash vegetables and cut the sweet potato into small cubes. Drain the chickpeas.', 'Toss vegetables and chickpeas with oil and seasoning.', 'Roast for about 25–30 minutes, stirring halfway, until the vegetables are tender.', 'Cook rice according to the package and divide everything into two bowls.'] }
+    ];
+
+    let storageAvailable = true;
+    const read = (key, fallback) => {
+      try { const raw = localStorage.getItem(STORAGE_PREFIX + key); return raw ? JSON.parse(raw) : fallback; }
+      catch (error) { storageAvailable = false; return fallback; }
+    };
+    const write = (key, value) => {
+      try { localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value)); }
+      catch (error) { storageAvailable = false; }
+      updateStorageNote();
+    };
+    const escapeHTML = value => String(value).replace(/[&<>"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[character]));
+    const today = () => new Date().toISOString().slice(0, 10);
+
+    let selectedRecipe = 0;
+    let completedSteps = read('steps', {});
+    let plan = read('plan', [-1, -1, -1, -1]);
+    let groceryDone = new Set(read('groceryDone', []));
+    let journal = read('journal', []);
+
+    const showPage = pageName => {
+      $$('[data-page]').forEach(section => { section.hidden = section.dataset.page !== pageName; });
+      $$('.nav-button').forEach(button => {
+        const active = button.dataset.tab === pageName;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+      });
+      if (pageName === 'recipes') renderRecipe();
+      if (pageName === 'planner') renderPlan();
+      if (pageName === 'journal') renderJournal();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    };
+
+    const renderRecipe = () => {
+      $('#recipe-grid').innerHTML = recipes.map((recipe, index) => `
+        <button class="recipe-card ${index === selectedRecipe ? 'selected' : ''}" data-recipe="${index}" aria-pressed="${index === selectedRecipe}">
+          <div class="recipe-visual" aria-hidden="true">${recipe.emoji}</div>
+          <div class="recipe-text"><strong>${escapeHTML(recipe.name)}</strong><span>${recipe.time} min · ${recipe.level}</span></div>
+        </button>`).join('');
+      const recipe = recipes[selectedRecipe];
+      const done = new Set(completedSteps[selectedRecipe] || []);
+      const percentage = Math.round(done.size / recipe.steps.length * 100);
+      $('#recipe-detail').innerHTML = `
+        <div class="detail-heading"><div><div class="tag">${recipe.level} · ${recipe.time} minutes · ${recipe.serves} servings</div><h2 style="margin-top:10px">${escapeHTML(recipe.name)}</h2><p>Skill focus: ${escapeHTML(recipe.skill)}</p></div><span style="font-size:2.6rem" aria-hidden="true">${recipe.emoji}</span></div>
+        <div class="two-column">
+          <div><h3>Ingredients</h3>${recipe.ingredients.map(([amount, ingredient]) => `<div class="ingredient-row"><span>${amount}</span><span>${escapeHTML(ingredient)}</span></div>`).join('')}<p class="muted" style="margin-top:10px">Salt and pepper to taste.</p></div>
+          <div><h3>Instructions</h3><div class="muted">${done.size} of ${recipe.steps.length} steps completed</div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}" aria-label="Recipe progress"><div class="progress-bar" style="width:${percentage}%"></div></div>
+            ${recipe.steps.map((step, index) => `<label class="step ${done.has(index) ? 'done' : ''}"><input type="checkbox" data-step="${index}" ${done.has(index) ? 'checked' : ''}><span>${index + 1}. ${escapeHTML(step)}</span></label>`).join('')}
+          </div>
+        </div>
+        <div class="notice">Take a photo of your ingredients, one cooking step, and the finished meal if you want evidence for your own records. Wash your hands, keep raw meat separate, and use a food thermometer where needed.</div>
+        <button class="button" id="log-recipe">RECORD THIS COOKING SESSION <span aria-hidden="true">→</span></button>`;
+    };
+
+    const combinedGroceries = () => {
+      const combined = new Map();
+      plan.forEach(recipeIndex => {
+        const recipe = recipes[recipeIndex];
+        if (!recipe) return;
+        recipe.ingredients.forEach(([amount, ingredient]) => combined.set(ingredient, (combined.get(ingredient) || 0) + amount));
+      });
+      return Array.from(combined.entries());
+    };
+
+    const renderPlan = () => {
+      $('#meal-plan').innerHTML = plan.map((recipeIndex, index) => `
+        <div class="plan-row"><strong>Meal ${index + 1}</strong><select data-plan="${index}" aria-label="Choose meal ${index + 1}"><option value="-1">Choose a meal</option>${recipes.map((recipe, optionIndex) => `<option value="${optionIndex}" ${optionIndex === recipeIndex ? 'selected' : ''}>${escapeHTML(recipe.name)}</option>`).join('')}</select></div>`).join('');
+      const groceries = combinedGroceries();
+      $('#grocery-count').textContent = `${groceries.length} ${groceries.length === 1 ? 'ITEM' : 'ITEMS'}`;
+      $('#grocery-list').innerHTML = groceries.length ? groceries.map(([ingredient, amount]) => `
+        <label class="step ${groceryDone.has(ingredient) ? 'done' : ''}"><input type="checkbox" data-grocery="${escapeHTML(ingredient)}" ${groceryDone.has(ingredient) ? 'checked' : ''}><span>${amount} ${escapeHTML(ingredient)}</span></label>`).join('') : '<div class="shopping-empty">Choose a meal to generate your grocery list.</div>';
+      $('#copy-groceries').disabled = groceries.length === 0;
+      $('#clear-groceries').disabled = groceries.length === 0;
+    };
+
+    const updateMetrics = () => {
+      $('#total-sessions').textContent = journal.length;
+      $('#total-minutes').textContent = `${journal.reduce((sum, entry) => sum + Number(entry.minutes || 0), 0)} min`;
+    };
+
+    const renderJournal = () => {
+      updateMetrics();
+      $('#entry-count').textContent = `${journal.length} ${journal.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
+      $('#journal-entries').innerHTML = journal.length ? journal.map((entry, index) => `
+        <article class="journal-entry"><div class="row"><span class="tag">${escapeHTML(entry.date)} · ${Number(entry.minutes)} min</span><button class="button danger" data-delete-entry="${index}" style="min-height:32px;padding:4px 9px;font-size:.68rem">REMOVE</button></div><h3 style="margin-top:10px">${escapeHTML(entry.meal)}</h3><p><strong>Skill:</strong> ${escapeHTML(entry.skill)}</p><p>${escapeHTML(entry.reflection)}</p></article>`).join('') : '<div class="empty-state">No cooking sessions recorded yet. Complete your first meal to get started.</div>';
+      $('#preview-export').disabled = journal.length === 0;
+      $('#download-export').disabled = journal.length === 0;
+      if (!journal.length) $('#export-preview').hidden = true;
+      updateStorageNote();
+    };
+
+    const exportText = () => {
+      const lines = ['PREP LAB — COOKING JOURNAL', 'Personal export', ''];
+      journal.forEach((entry, index) => {
+        lines.push(`SESSION ${index + 1}`, `Date: ${entry.date}`, `Meal: ${entry.meal}`, `Time: ${entry.minutes} minutes`, `Skill practiced: ${entry.skill}`, 'Reflection:', entry.reflection, '', '---', '');
+      });
+      lines.push(`TOTAL SESSIONS: ${journal.length}`, `TOTAL COOKING TIME: ${journal.reduce((sum, entry) => sum + Number(entry.minutes || 0), 0)} minutes`);
+      return lines.join('\n');
+    };
+
+    function updateStorageNote() {
+      const note = $('#storage-note');
+      if (!note) return;
+      note.textContent = storageAvailable ? 'Journal entries are stored only in this browser. Export anything important before clearing browser data.' : 'Browser storage is unavailable. Export or copy your reflection before leaving this page.';
+    }
+
+    document.addEventListener('click', event => {
+      const tabButton = event.target.closest('[data-tab]');
+      if (tabButton) { showPage(tabButton.dataset.tab); return; }
+      const recipeButton = event.target.closest('[data-recipe]');
+      if (recipeButton) { selectedRecipe = Number(recipeButton.dataset.recipe); renderRecipe(); $('#recipe-detail').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+      if (event.target.closest('#log-recipe')) { $('#journal-meal').value = recipes[selectedRecipe].name; showPage('journal'); $('#journal-date').focus(); return; }
+      const deleteButton = event.target.closest('[data-delete-entry]');
+      if (deleteButton) { journal.splice(Number(deleteButton.dataset.deleteEntry), 1); write('journal', journal); renderJournal(); return; }
+    });
+
+    document.addEventListener('change', event => {
+      if (event.target.matches('[data-step]')) {
+        const steps = new Set(completedSteps[selectedRecipe] || []);
+        const step = Number(event.target.dataset.step);
+        event.target.checked ? steps.add(step) : steps.delete(step);
+        completedSteps[selectedRecipe] = Array.from(steps);
+        write('steps', completedSteps); renderRecipe();
+      }
+      if (event.target.matches('[data-plan]')) {
+        plan[Number(event.target.dataset.plan)] = Number(event.target.value);
+        write('plan', plan); renderPlan();
+      }
+      if (event.target.matches('[data-grocery]')) {
+        const ingredient = event.target.dataset.grocery;
+        event.target.checked ? groceryDone.add(ingredient) : groceryDone.delete(ingredient);
+        write('groceryDone', Array.from(groceryDone)); renderPlan();
+      }
+    });
+
+    $('#clear-plan').addEventListener('click', () => { plan = [-1,-1,-1,-1]; groceryDone.clear(); write('plan', plan); write('groceryDone', []); renderPlan(); });
+    $('#clear-groceries').addEventListener('click', () => { groceryDone.clear(); write('groceryDone', []); renderPlan(); });
+    $('#copy-groceries').addEventListener('click', async () => {
+      const text = combinedGroceries().map(([ingredient, amount]) => `☐ ${amount} ${ingredient}`).join('\n');
+      try { await navigator.clipboard.writeText(text); $('#grocery-status').textContent = 'Grocery list copied.'; }
+      catch (error) { $('#grocery-status').textContent = 'Copy unavailable. Select the list and copy it manually.'; }
+    });
+
+    $('#journal-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const entry = {
+        date: $('#journal-date').value,
+        meal: $('#journal-meal').value.trim(),
+        minutes: Number($('#journal-time').value),
+        skill: $('#journal-skill').value.trim(),
+        reflection: $('#journal-reflection').value.trim()
+      };
+      if (!entry.date || !entry.meal || !entry.minutes || !entry.skill || !entry.reflection) return;
+      journal.unshift(entry);
+      write('journal', journal);
+      event.target.reset();
+      $('#journal-date').value = today();
+      $('#journal-status').textContent = 'Session saved in this browser.';
+      renderJournal();
+    });
+
+    $('#preview-export').addEventListener('click', () => { const area = $('#export-preview'); area.value = exportText(); area.hidden = !area.hidden; if (!area.hidden) area.focus(); });
+    $('#download-export').addEventListener('click', () => {
+      const blob = new Blob([exportText()], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a'); link.href = url; link.download = `prep-lab-cooking-journal-${today()}.txt`; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    $('#journal-date').value = today();
+    updateMetrics();
+    updateStorageNote();
+    renderRecipe();
+  })();
+  </script>
+</body>
+</html>
